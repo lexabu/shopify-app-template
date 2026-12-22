@@ -46,21 +46,12 @@ Implement recurring subscriptions with optional free trial.
 
 ### Steps
 
-1. **Configure billing in shopify.app.toml**
-   ```toml
-   [billing]
-     [billing.<plan-name>]
-     amount = <price>
-     currency_code = "USD"
-     interval = "EVERY_30_DAYS"
-     trial_days = <trial-days>
-   ```
-
-2. **Configure billing in shopify.server.ts**
+1. **Add `billing` to the existing `shopifyApp({...})` config in `app/shopify.server.ts`** (keep its other options; the app TOML has no billing section)
    ```typescript
    import { shopifyApp, BillingInterval } from "@shopify/shopify-app-react-router/server";
 
    const shopify = shopifyApp({
+     // ...existing options (apiKey, scopes, sessionStorage, ...)
      billing: {
        "<plan-name>": {
          trialDays: <trial-days>,
@@ -72,13 +63,13 @@ Implement recurring subscriptions with optional free trial.
    });
    ```
 
-3. **Create billing service** (`app/services/billing.server.ts`) with `getBillingStatus()` and `requestSubscription()`
+2. **Create billing service** (`app/services/billing.server.ts`) with `getBillingStatus()` and `requestSubscription()`
 
-4. **Create billing route** (`app/routes/app.billing.tsx`) — status display, trial countdown, subscribe/cancel
+3. **Create billing route** (`app/routes/app.billing.tsx`) — status display, trial countdown, subscribe/cancel
 
-5. **Add billing check middleware** in admin routes using `billing.require()`
+4. **Add billing check middleware** in admin routes using `billing.require()`
 
-6. **Handle app/uninstalled webhook** — cleanup shop settings
+5. **Handle app/uninstalled webhook** — cleanup shop settings
 
 ### Billing Flow
 ```
@@ -118,6 +109,7 @@ Deploy a Shopify React Router 7 app to Fly.io with GitHub Actions CI/CD.
 7. Update shopify.app.toml URLs to point to `<app-name>.fly.dev`
 8. Push config: `shopify app config push`
 9. Set up GitHub Actions CI/CD (`.github/workflows/deploy.yml`)
+10. Smoke check: open the app from a development store admin and confirm the embedded app loads and `fly logs` shows no errors
 
 ---
 

@@ -1,7 +1,7 @@
 ---
-name: shopify-global
+name: shopify
 description: Shopify app development — billing, deployment (Fly.io), and troubleshooting
-  config/extensions/proxy/admin issues. (Global)
+  config/extensions/proxy/admin issues.
 argument-hint: <action> [args...]
 metadata:
   openclaw:
@@ -11,7 +11,6 @@ metadata:
       - shopify
       - npx
       - git
-permalink: project-context/skills/shopify/skill
 tags:
   - claude-code
 ---
@@ -59,15 +58,15 @@ Implement recurring subscriptions with optional free trial.
 
 2. **Configure billing in shopify.server.ts**
    ```typescript
-   import { shopifyApp, BillingInterval } from "@shopify/shopify-app-react-router";
+   import { shopifyApp, BillingInterval } from "@shopify/shopify-app-react-router/server";
 
    const shopify = shopifyApp({
      billing: {
        "<plan-name>": {
-         amount: <price>,
-         currencyCode: "USD",
-         interval: BillingInterval.Every30Days,
          trialDays: <trial-days>,
+         lineItems: [
+           { amount: <price>, currencyCode: "USD", interval: BillingInterval.Every30Days },
+         ],
        },
      },
    });
@@ -98,7 +97,7 @@ Install → Auto-start trial → Trial active (full features)
 
 ## deploy — Deploy to Fly.io
 
-Deploy a Shopify Hydrogen/Remix app to Fly.io with GitHub Actions CI/CD.
+Deploy a Shopify React Router 7 app to Fly.io with GitHub Actions CI/CD.
 
 ### Arguments
 
@@ -111,7 +110,7 @@ Deploy a Shopify Hydrogen/Remix app to Fly.io with GitHub Actions CI/CD.
 ### Steps
 
 1. `fly launch --name <app-name> --region <region>`
-2. Create Dockerfile (Node 20, Prisma, production build)
+2. Create Dockerfile (Node 24 per `.nvmrc`, Prisma, production build)
 3. Create fly.toml (port 3000, HTTPS, auto-stop/start)
 4. Set secrets: `fly secrets set SHOPIFY_API_KEY=xxx SHOPIFY_API_SECRET=xxx ...`
 5. Run migrations: `fly ssh console -C "npx prisma migrate deploy"`
@@ -119,7 +118,6 @@ Deploy a Shopify Hydrogen/Remix app to Fly.io with GitHub Actions CI/CD.
 7. Update shopify.app.toml URLs to point to `<app-name>.fly.dev`
 8. Push config: `shopify app config push`
 9. Set up GitHub Actions CI/CD (`.github/workflows/deploy.yml`)
-10. Post-deployment verification checklist
 
 ---
 
